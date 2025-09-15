@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Benimle çıkar mısın? 💗</title>
+  <meta name="theme-color" content="#ffb3c7">
+  <style>
+    :root{
+      --bg: #fff5f8;
+      --card: #ffffff;
+      --text: #3a2a2d;
+      --muted: #6a565b;
+      --accent: #ff4d88;
+      --accent-2: #ff85a2;
+      --yes: #28c76f;
+      --no: #ff6b6b;
+      --shadow: 0 12px 30px rgba(255, 77, 136, 0.18);
+      --radius: 18px;
+    }
+    [data-theme="dark"]{
+      --bg: #151417;
+      --card: #1f1d22;
+      --text: #f1eef2;
+      --muted: #bbb2b7;
+      --accent: #ff5b93;
+      --accent-2: #ff98b3;
+      --yes: #24b865;
+      --no: #ff6b6b;
+      --shadow: 0 12px 30px rgba(0,0,0,.45);
+    }
+    *{ box-sizing:border-box }
+    html,body{ height:100% }
+    body{
+      margin:0;
+      background: radial-gradient(1200px 800px at 70% -10%, #ffd3e1 0%, transparent 50%), var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      display:grid; place-items:center;
+      overflow-x:hidden;
+    }
+    .wrap{
+      width:min(760px, 92vw);
+      position:relative;
+    }
+    .card{
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(20px, 4vw, 36px);
+      text-align:center;
+      position:relative;
+      z-index:2;
+    }
+    header{
+      display:flex; justify-content:space-between; align-items:center;
+      gap:12px; margin-bottom:8px;
+    }
+    .brand{
+      font-weight:800; letter-spacing:.3px; color:#24191b;
+    }
+    [data-theme="dark"] .brand{ color:#f5f0f2 }
+    .toggle{
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:14px; color:var(--muted);
+      user-select:none;
+    }
+    .switch{
+      width:44px; height:26px; border-radius:999px;
+      background:#d9c9ce; position:relative; cursor:pointer;
+    }
+    .switch::after{
+      content:""; position:absolute; top:3px; left:3px;
+      width:20px; height:20px; border-radius:50%; background:#fff;
+      box-shadow:0 1px 2px rgba(0,0,0,.2);
+      transition:left .18s ease;
+    }
+    [data-theme="dark"] .switch{ background:#54454c }
+    [data-theme="dark"] .switch::after{ left:21px }
+
+    h1{
+      font-size: clamp(26px, 5.2vw, 44px);
+      line-height:1.12; margin:.2rem 0 .5rem;
+    }
+    h1 .name{
+      color: var(--accent);
+      font-weight: 800;
+      text-decoration: underline wavy rgba(255,77,136,.35);
+      text-underline-offset: 6px;
+    }
+    .lead{
+      font-size: clamp(15px, 2.8vw, 18px);
+      color: var(--muted);
+      margin: 0 auto 20px;
+      max-width: 54ch;
+    }
+    .photo{
+      width:120px; height:120px; object-fit:cover; object-position:center;
+      border-radius: 24px;
+      border: 4px solid var(--accent);
+      box-shadow: 0 0 12px rgba(255,77,136,0.35);
+      display:block; margin: 0 auto 12px;
+    }
+
+    .actions{
+      display:flex; justify-content:center; align-items:center;
+      gap:14px; margin: 14px 0 6px; min-height:56px; position:relative;
+    }
+    .btn{
+      appearance:none; border:none; border-radius:999px;
+      padding: 14px 22px; font-weight:800; font-size:16px;
+      cursor:pointer; transition: transform .12s ease, box-shadow .12s ease, background .2s ease;
+      box-shadow: 0 6px 16px rgba(0,0,0,.08);
+      color:#fff;
+    }
+    .btn:active{ transform: scale(.98) }
+    .btn.yes{ background: linear-gradient(135deg, var(--yes), #20ad60) }
+    .btn.yes:hover{ box-shadow: 0 10px 26px rgba(40,199,111,.35) }
+    .btn.no{ background: linear-gradient(135deg, var(--no), #ff8f8f); position:relative; }
+
+    .note{
+      margin-top: 16px; color:#8a7379; font-size:14px;
+    }
+    [data-theme="dark"] .note{ color:#bcaeb3 }
+
+    /* Modal */
+    .modal{
+      position: fixed; inset:0; display:none;
+      align-items:center; justify-content:center;
+      background: rgba(0,0,0,.35); padding:20px;
+      backdrop-filter: blur(3px);
+      z-index: 50;
+    }
+    .modal[open]{ display:flex; }
+    .modal-content{
+      width:min(560px, 92vw);
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px;
+      text-align:center;
+      box-shadow: 0 18px 46px rgba(0,0,0,.22);
+      animation: pop .18s ease-out;
+    }
+    @keyframes pop{
+      from{ transform: scale(.96); opacity:0 }
+      to{ transform: scale(1); opacity:1 }
+    }
+    .modal h2{ margin: 6px 0 8px; font-size: clamp(22px, 4.5vw, 30px) }
+    .modal p{ margin:0 auto 16px; color:var(--muted); max-width: 52ch }
+    .btn.close{ background: linear-gradient(135deg, var(--accent), var(--accent-2)) }
+
+    /* Kalp arka plan (canvas üstü görsel denge) */
+    canvas#confetti {
+      position:fixed; inset:0; width:100%; height:100%;
+      z-index:1; pointer-events:none;
+    }
+
+    /* Erişilebilirlik */
+    .sr-only{ position:absolute!important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0 }
+
+    /* Mobil düzen */
+    @media (max-width: 480px){
+      .actions{ flex-direction:column; gap:10px }
+      .btn{ width:100% }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <div class="wrap" id="app">
+    <div class="card" role="region" aria-label="Çıkma teklifi kartı">
+      <header>
+        <div class="brand">💗 Moments</div>
+        <label class="toggle" id="themeToggle" aria-label="Tema değiştir">
+          <span>Mod</span>
+          <div class="switch" role="switch" aria-checked="false" tabindex="0"></div>
+        </label>
+      </header>
+
+      <img class="photo" id="photo" alt="Profil fotoğrafı" />
+
+      <h1>Benimle çıkar mısın, <span class="name" id="name">...</span>? 💘</h1>
+      <p class="lead" id="lead">
+        Seninle her şey daha güzel. İkimiz için küçük ama unutulmaz bir başlangıç yapalım mı?
+      </p>
+
+      <div class="actions">
+        <button class="btn yes" id="yesBtn">Evet</button>
+        <button class="btn no" id="noBtn" aria-label="Hayır">Hayır</button>
+      </div>
+
+      <p class="note">
+        <span id="date"></span> • <span id="place"></span>
+      </p>
+    </div>
+  </div>
+
+  <dialog class="modal" id="yesModal" aria-labelledby="modalTitle" aria-modal="true">
+    <div class="modal-content">
+      <h2 id="modalTitle">Harika! 🎉</h2>
+      <p id="modalText">Birlikte çok güzel anılar biriktireceğiz. Şimdi küçük bir kutlama yapalım mı?</p>
+      <button class="btn close" id="closeModal">Kapat</button>
+    </div>
+  </dialog>
+
+  <div class="sr-only" aria-live="polite" id="a11yStatus"></div>
+
+  <script>
+    // ============================
+    // KİŞİSELLEŞTİRME AYARLARI
+    // ============================
+    const CONFIG = {
+      targetName: "hamza",
+      leadText: "İkimiz yan yana olunca zaman daha güzel akıyor. Benimle bu hikâyeyi başlatır mısın?",
+      dateLabel: new Date().toLocaleDateString("tr-TR"),
+      placeLabel: "sofular ",
+      photoUrl: "", // Örn: "profil.jpg" — boşsa varsayılan emoji görseli
+      theme: "auto", // "light" | "dark" | "auto"
+      dodgeAreaPx: 120, // Hayır butonu kaçma yarıçapı
+      confetti: { // Kalp konfeti ayarları
+        count: 160,
+        durationMs: 1800,
+        colors: ["#ff4d88","#ff85a2","#ffc2d1","#ff6b6b","#f7a1c4"]
+      }
+    };
+
+    // State
+    const state = {
+      theme: "light",
+      noEscapes: 0
+    };
+
+    // ============================
+    // ELEMENTLER
+    // ============================
+    const root = document.documentElement;
+    const app = document.getElementById("app");
+    const nameEl = document.getElementById("name");
+    const leadEl = document.getElementById("lead");
+    const dateEl = document.getElementById("date");
+    const placeEl = document.getElementById("place");
+    const photoEl = document.getElementById("photo");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const modal = document.getElementById("yesModal");
+    const closeModalBtn = document.getElementById("closeModal");
+    const a11yStatus = document.getElementById("a11yStatus");
+    const themeToggle = document.getElementById("themeToggle");
+    const switchEl = themeToggle.querySelector(".switch");
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+
+    // ============================
+    // YARDIMCI FONKSİYONLAR
+    // ============================
+    const setTheme = (mode) => {
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const resolved = mode === "auto" ? (prefersDark ? "dark" : "light") : mode;
+      state.theme = resolved;
+      root.setAttribute("data-theme", resolved === "dark" ? "dark" : "light");
+      switchEl.setAttribute("aria-checked", resolved === "dark" ? "true" : "false");
+    };
+
+    const speak = (msg) => { a11yStatus.textContent = msg; };
+
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+    // Konfeti/kalp parçacığı
+    function makeHearts({count=120, colors=[], durationMs=1500}){
+      resizeCanvas();
+      const particles = [];
+      const W = canvas.width, H = canvas.height;
+      for(let i=0;i<count;i++){
+        particles.push({
+          x: Math.random()*W,
+          y: Math.random()*H*0.2 + H*0.4,
+          vx: (Math.random()-0.5)*2.2,
+          vy: - (Math.random()*2 + 2),
+          rot: Math.random()*Math.PI*2,
+          vr: (Math.random()-0.5)*0.2,
+          size: Math.random()*10 + 8,
+          color: colors[i % colors.length],
+          life: durationMs,
+        });
+      }
+      const start = performance.now();
+      const heart = (x,y,s,rot,color) => {
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.rotate(rot);
+        ctx.scale(s/24, s/24);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        // basit kalp şekli (Bezier)
+        ctx.moveTo(0, 8);
+        ctx.bezierCurveTo(0, 0, -12, 0, -12, 8);
+        ctx.bezierCurveTo(-12, 16, 0, 20, 0, 28);
+        ctx.bezierCurveTo(0, 20, 12, 16, 12, 8);
+        ctx.bezierCurveTo(12, 0, 0, 0, 0, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+      function frame(t){
+        const dt = Math.min(32, t - (frame.last || t));
+        frame.last = t;
+        ctx.clearRect(0,0,W,H);
+        for(const p of particles){
+          const age = t - start;
+          if(age > p.life) continue;
+          p.x += p.vx;
+          p.y += p.vy + (age/1000)*0.2; // hafif yerçekimi artışı
+          p.rot += p.vr;
+          const fade = 1 - age/p.life;
+          heart(p.x, p.y, p.size, p.rot, hexWithAlpha(p.color, fade));
+        }
+        if(t - start < durationMs){
+          requestAnimationFrame(frame);
+        }else{
+          ctx.clearRect(0,0,W,H);
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function hexWithAlpha(hex, a){
+      const c = hex.replace("#",""), bigint = parseInt(c, 16);
+      let r, g, b;
+      if(c.length === 3){
+        r = (bigint >> 8) & 0xF; g = (bigint >> 4) & 0xF; b = bigint & 0xF;
+        r = (r<<4)|r; g = (g<<4)|g; b = (b<<4)|b;
+      }else{
+        r = (bigint >> 16) & 255; g = (bigint >> 8) & 255; b = bigint & 255;
+      }
+      return `rgba(${r},${g},${b},${clamp(a,0,1)})`;
+    }
+
+    function resizeCanvas(){
+      const dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+      const rect = { w: window.innerWidth, h: window.innerHeight };
+      canvas.width = Math.floor(rect.w * dpr);
+      canvas.height = Math.floor(rect.h * dpr);
+      canvas.style.width = rect.w + "px";
+      canvas.style.height = rect.h + "px";
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+    }
+
+    // "Hayır" kaçış mantığı
+    function attachDodge(button, radius = 120){
+      const container = button.parentElement;
+      const rectOf = el => el.getBoundingClientRect();
+      function moveAway(e){
+        const btnRect = rectOf(button);
+        const containerRect = rectOf(container);
+        const cx = btnRect.left + btnRect.width/2;
+        const cy = btnRect.top + btnRect.height/2;
+        const dx = e.clientX - cx;
+        const dy = e.clientY - cy;
+        const dist = Math.hypot(dx,dy);
+        if(dist < radius){
+          // Kaçış vektörü
+          const ux = -dx / (dist || 1);
+          const uy = -dy / (dist || 1);
+          // Yeni hedef konum (container içinde)
+          const offset = radius - dist + 20;
+          const targetX = clamp((btnRect.left - containerRect.left) + ux*offset, 0, containerRect.width - btnRect.width);
+          const targetY = clamp((btnRect.top - containerRect.top) + uy*offset, -8, containerRect.height - btnRect.height + 8);
+          button.style.transform = `translate(${targetX - (btnRect.left - containerRect.left)}px, ${targetY - (btnRect.top - containerRect.top)}px) rotate(${(Math.random()*6-3).toFixed(1)}deg)`;
+          state.noEscapes++;
+          if(state.noEscapes % 3 === 0){
+            speak("Hayır düğmesi kaçtı!");
+          }
+        }
+      }
+      container.addEventListener("mousemove", moveAway);
+      // Klavye erişilebilir: odakta kaçmasın
+      button.addEventListener("focus", () => button.style.transform = "none");
+      button.addEventListener("blur", () => button.style.transform = "none");
+      // Dokunmatik: rastgele kaçış
+      container.addEventListener("touchstart", () => {
+        const containerRect = container.getBoundingClientRect();
+        const btnRect = button.getBoundingClientRect();
+        const targetX = Math.random() * (containerRect.width - btnRect.width);
+        const targetY = Math.random() * (containerRect.height - btnRect.height);
+        button.style.transform = `translate(${targetX - (btnRect.left - containerRect.left)}px, ${targetY - (btnRect.top - containerRect.top)}px)`;
+      }, {passive:true});
+    }
+
+    // Typewriter efekti (opsiyonel, yumuşak)
+    async function typewriter(el, fullText, speed=18){
+      el.textContent = "";
+      for(const ch of fullText){
+        el.textContent += ch;
+        await new Promise(r => setTimeout(r, ch === " " ? speed : speed));
+      }
+    }
+
+    // ============================
+    // OLAYLAR VE BAŞLATMA
+    // ============================
+    function init(){
+      // İçerik doldurma
+      nameEl.textContent = CONFIG.targetName;
+      dateEl.textContent = CONFIG.dateLabel;
+      placeEl.textContent = CONFIG.placeLabel;
+
+      if(CONFIG.photoUrl){
+        photoEl.src = CONFIG.photoUrl;
+      }else{
+        // Emoji tabanlı placeholder
+        const svg = encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><rect width='100%' height='100%' rx='24' ry='24' fill='%23ffe3ec'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' font-size='88'>💗</text></svg>`);
+        photoEl.src = `data:image/svg+xml;charset=utf-8,${svg}`;
+      }
+
+      // Lead yazısını typewriter ile yaz
+      typewriter(leadEl, CONFIG.leadText, 14);
+
+      // Tema
+      setTheme(CONFIG.theme);
+      // Otomatik değişimi dinle
+      if(CONFIG.theme === "auto" && window.matchMedia){
+        const mq = window.matchMedia("(prefers-color-scheme: dark)");
+        mq.addEventListener?.("change", () => setTheme("auto"));
+      }
+      // Toggle tıklama / klavye
+      const toggle = () => setTheme(state.theme === "dark" ? "light" : "dark");
+      themeToggle.addEventListener("click", toggle);
+      themeToggle.addEventListener("keydown", (e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggle(); }});
+
+      // Evet butonu
+      yesBtn.addEventListener("click", () => {
+        // Konfeti kalpler
+        makeHearts({
+          count: CONFIG.confetti.count,
+          durationMs: CONFIG.confetti.durationMs,
+          colors: CONFIG.confetti.colors
+        });
+        // Modal
+        modal.showModal();
+        // Odak yönetimi
+        closeModalBtn.focus();
+        speak("Evet seçildi. Kutlama başlatıldı.");
+      });
+
+      closeModalBtn.addEventListener("click", () => {
+        modal.close();
+        yesBtn.focus();
+      });
+
+      // ESC ile modal kapama
+      modal.addEventListener("cancel", (e) => {
+        e.preventDefault();
+        modal.close();
+        yesBtn.focus();
+      });
+
+      // Hayır butonu kaçsın
+      attachDodge(noBtn, CONFIG.dodgeAreaPx);
+
+      // Canvas boyutlandırma
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+    }
+
+    // Başlat
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html> 
